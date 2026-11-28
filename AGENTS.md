@@ -75,8 +75,13 @@ Name folders in PascalCase after the package (`Libraries/ManimChem` for `manimch
   names, and can't be `name`, `mobject`, `run_time`, `rate_func`, `lag_ratio`, `target`, `dim`, `z_index`,
   `introducer` or `remover`. Kinds: `float` and `int` (with `min`, `max`, `step`, `decimals`, `slider`), `bool`,
   `color` (`"#RRGGBB"`), `str`, `text`, `font`, `angle` (degrees in the manifest, radians in your code), `point` and
-  `vector` (`[x, y]`), `direction` (`"UP"`, `"DL"`...), `enum` (`choices`: text, or `[value, label]`). Every param can
-  have `default`, `label` (up to 40 chars) and `tooltip` (up to 160).
+  `vector` (`[x, y]`), `direction` (`"UP"`, `"DL"`...), `enum` (`choices`: text, or `[value, label]`), and `sound`
+  (below). Every param can have `default`, `label` (up to 40 chars) and `tooltip` (up to 160).
+- `sound`: a sound file the user uploads (MP3, WAV, OGG or M4A). Objects only, one per object, with only `name`,
+  `label` and `tooltip`. Manimator plays it from when the object comes on screen (the scene's start, or the step that
+  brings it in) to the end of the file or the scene; a `float` param named `gain` is its volume in decibels. The class
+  gets the file's name (in the Python download, its path in `Assets/`, and Scenes.py calls `self.add_sound` for it).
+  `Libraries/Manimound` is the example.
 - A new version must keep the package name; objects, animations and settings may change.
 
 ## The package
