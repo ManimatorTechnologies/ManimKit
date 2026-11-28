@@ -33,7 +33,9 @@ MANIFEST_FIELDS = {"manimkit", "name", "category", "version", "description", "li
 OBJECT_FIELDS = {"class", "name", "description", "style", "params"}
 ANIMATION_FIELDS = {"class", "name", "description", "params", "introducer", "remover", "run_time", "only"}
 PARAM_FIELDS = {"name", "kind", "default", "label", "tooltip", "min", "max", "step", "decimals", "slider", "choices"}
-KINDS = ("float", "int", "bool", "color", "str", "text", "direction", "enum", "angle", "point", "vector", "font")
+KINDS = ("float", "int", "bool", "color", "str", "text", "direction", "enum", "angle", "point", "vector", "font",
+         "sound")
+SOUND = "sound"  # a sound file the user uploads: objects only, one each, no default
 STYLES = ("none", "shape", "line", "text")
 MAX_PARAMS = 20
 MAX_CLASSES = 20
@@ -72,7 +74,7 @@ def _text(value, where: str, most: int, required: bool = False) -> None:
         raise KitError(f"manifest.json: {where} can be up to {most} characters.")
 
 
-def _params(raw, where: str) -> None:
+def _params(raw, where: str, sound: bool = False) -> None:
     if raw is None:
         return
     if not isinstance(raw, list) or len(raw) > MAX_PARAMS:
@@ -92,6 +94,14 @@ def _params(raw, where: str) -> None:
         names.add(name)
         if p.get("kind") not in KINDS:
             raise KitError(f"manifest.json: {at}.kind must be one of {', '.join(KINDS)}.")
+        if p.get("kind") == SOUND:
+            if not sound:
+                raise KitError(f"manifest.json: {at}: only an object's settings can be a sound.")
+            if set(p) - {"name", "kind", "label", "tooltip"}:
+                raise KitError(f"manifest.json: {at}: a sound setting takes only name, label and tooltip (the user "
+                               "uploads the file).")
+    if sum(isinstance(p, dict) and p.get("kind") == SOUND for p in raw) > 1:
+        raise KitError(f"manifest.json: {where} can have one sound setting.")
 
 
 def check_manifest(text: str) -> tuple[str, list[str]]:
@@ -141,7 +151,7 @@ def check_manifest(text: str) -> tuple[str, list[str]]:
             classes.append(cls)
             if item.get("style", "none") not in STYLES:
                 raise KitError(f"manifest.json: {where}.style must be one of {', '.join(STYLES)}.")
-            _params(item.get("params"), f"{where}.params")
+            _params(item.get("params"), f"{where}.params", sound=key == "objects")
             if key == "animations":
                 if item.get("introducer") and item.get("remover"):
                     raise KitError(f"manifest.json: {where} can't both bring in and take away its object.")

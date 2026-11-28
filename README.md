@@ -34,6 +34,7 @@ Running `python Build.py` on its own checks every folder in `Libraries/`.
 | Library | What it has |
 |---|---|
 | [ManimChem](Libraries/ManimChem) | `manimchem`: molecules in 2D and 3D (from PubChem or .mol files), Bohr atoms, orbitals, element cards, periodic tables and formulas. A fork of [manim-chemistry](https://github.com/UnMolDeQuimica/manim-Chemistry) |
+| [Manimound](Libraries/Manimound) | `manimound`: a Sound object that plays an uploaded sound file from when it comes on screen, and a Play sound animation |
 
 ## Learn more
 
